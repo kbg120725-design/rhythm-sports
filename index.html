@@ -432,13 +432,13 @@
       { id: 'judo', icon: '🥋', name: '유도', desc: '한판 업어치기', pitch: 262 }
     ];
 
-    /* 이미지 프리로드 (.jpg) */
+    /* 이미지 프리로드 (루트 경로 .jpg) */
     const images = {};
     SPORTS.forEach(s => {
       images[s.id] = {};
       for (let i = 1; i <= 4; i++) {
         const img = new Image();
-        img.src = `assets/${s.id}_${i}.jpg`;
+        img.src = `${s.id}_${i}.jpg`;
         images[s.id][i] = img;
       }
     });
@@ -492,36 +492,32 @@
       osc.stop(t + dur);
     }
 
-    const BASS_LINE = [130.81, 146.83, 164.81, 196.00]; // C3 D3 E3 G3
+    const BASS_LINE = [130.81, 146.83, 164.81, 196.00];
     function playBeatSound(step) {
       if (isMuted || !audioCtx) return;
       const now = audioCtx.currentTime;
       const sp = SPORTS[state.sportIdx];
       const beatSec = 60 / state.bpm;
 
-      // 기본 드럼 & 베이스 그루브
       if (step === 0 || step === 2) playKick(now);
       if (step === 1 || step === 3) playHat(now, 0.14);
-      if (state.bpm >= 117) playHat(now + beatSec * 0.5, 0.07); // 속도 오르면 8비트 하이햇 추가
+      if (state.bpm >= 117) playHat(now + beatSec * 0.5, 0.07);
 
       const bassFreq = BASS_LINE[(state.round + step) % BASS_LINE.length];
       playTone(bassFreq, 0.18, 'triangle', 0.22);
 
-      // 3박자(step 2): 동작 예비 신호음 (이 다음 박자가 찰나!)
       if (step === 2) {
         playTone(sp.pitch, 0.16, 'triangle', 0.28);
         playTone(sp.pitch * 1.5, 0.12, 'sine', 0.18);
       }
-      // 고BPM 흥겨운 브라스 코드 레이어
       if (state.bpm >= 129 && step === 0) {
         playTone(523.25, 0.14, 'sawtooth', 0.08);
         playTone(659.25, 0.14, 'sawtooth', 0.08);
       }
     }
 
-    /* 게임 상태 */
     const state = {
-      mode: 'title', // title | playing | ending | result
+      mode: 'title',
       isRemix: true,
       sportIdx: 0,
       score: 0,
@@ -531,7 +527,7 @@
       round: 0,
       hits: 0,
 
-      step: -1, // 0, 1, 2(예비), 3(타격)
+      step: -1,
       nextStepAt: 0,
       targetHitAt: 0,
       judgedThisRound: false,
@@ -546,7 +542,6 @@
       judgeTimer: 0
     };
 
-    /* 캔버스 설정 */
     const canvas = document.getElementById('game-canvas');
     const ctx = canvas.getContext('2d');
 
