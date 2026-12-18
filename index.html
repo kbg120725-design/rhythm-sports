@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>찰나의 리듬 스포츠 10</title>
+  <style>
+    :root {
+      --bg: #f9f3e6;
+      --navy: #1a2536;
+      --blue: #2563eb;
+      --red: #dc2626;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --wood: #e5c384;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--navy);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      color: var(--navy);
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+      box-shadow: 0 0 36px rgba(0, 0, 0, 0.55);
+    }
+
+    header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+      background: var(--bg);
+      border-bottom: 4px solid var(--navy);
+      z-index: 20;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .pill {
+      background: #fff;
+      border: 3px solid var(--navy);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--navy);
+      white-space: nowrap;
+    }
+
+    .hearts {
+      font-size: 18px;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 3px solid var(--navy);
+      background: #fff;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--navy);
+    }
+
+    .icon-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--navy);
+    }
+
+    #stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #232f42;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    #game-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #sport-badge {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid var(--navy);
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-size: 15px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 var(--navy);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 12;
+    }
+
+    #touch-pad {
+      flex: 0 0 auto;
+      height: 20%;
+      min-height: 104px;
+      max-height: 160px;
+      background: var(--wood);
+      border-top: 4px solid var(--navy);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding-bottom: env(safe-area-inset-bottom);
+      transition: background 0.08s;
+    }
+
+    #touch-pad:active,
+    #touch-pad.pressed {
+      background: #d5ab63;
+    }
+
+    .pad-main {
+      font-size: clamp(22px, 4.5vw, 30px);
+      font-weight: 900;
+      color: var(--navy);
+      text-shadow: 1px 1px 0 #fff;
+    }
+
+    .pad-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(26, 37, 54, 0.78);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 40;
+      background: radial-gradient(circle, #fff8ea 35%, #e7c78a 100%);
+      cursor: default;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .logo-card {
+      background: #fff;
+      border: 5px solid var(--navy);
+      border-radius: 24px;
+      padding: 24px 32px;
+      box-shadow: 8px 8px 0 var(--navy);
+      transform: rotate(-1.5deg);
+      margin-bottom: 26px;
+      max-width: 92%;
+    }
+
+    .logo-kicker {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--blue);
+      letter-spacing: 1px;
+    }
+
+    .logo-title {
+      font-size: clamp(30px, 6vw, 44px);
+      font-weight: 900;
+      margin: 6px 0 4px;
+      line-height: 1.15;
+    }
+
+    .logo-desc {
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .btn-primary, .btn-secondary {
+      border: 4px solid var(--navy);
+      border-radius: 999px;
+      padding: 14px 34px;
+      font-size: 19px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--navy);
+      margin: 6px;
+      min-width: 250px;
+    }
+
+    .btn-primary { background: var(--red); }
+    .btn-secondary { background: var(--blue); font-size: 16px; padding: 12px 28px; }
+
+    .btn-primary:active, .btn-secondary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--navy);
+    }
+
+    #notice-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(26, 37, 54, 0.3);
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .notice-pill {
+      background: var(--gold);
+      color: var(--navy);
+      border: 4px solid var(--navy);
+      border-radius: 18px;
+      padding: 14px 30px;
+      font-size: clamp(22px, 5vw, 32px);
+      font-weight: 900;
+      box-shadow: 6px 6px 0 var(--navy);
+      transform: rotate(-2deg);
+    }
+
+    .result-card {
+      background: #fff;
+      border: 4px solid var(--navy);
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 6px 6px 0 var(--navy);
+      margin-bottom: 18px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      font-size: 17px;
+      font-weight: 800;
+      border-bottom: 2px dashed #cbd5e1;
+    }
+
+    .result-row:last-child {
+      border-bottom: none;
+      color: var(--red);
+      font-size: 22px;
+      padding-top: 12px;
+    }
+
+    #practice-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(26, 37, 54, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+      cursor: default;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 85%;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 4px solid var(--navy);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 6px 6px 0 var(--navy);
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .sports-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .sport-btn {
+      background: #fff;
+      border: 3px solid var(--navy);
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-size: 14px;
+      font-weight: 900;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--navy);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sport-btn span {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .sport-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--navy);
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="hud-group">
+        <div class="pill" id="hud-score">0점</div>
+        <div class="pill" id="hud-bpm">105 BPM</div>
+        <div class="hearts" id="hud-hearts">❤️❤️❤️</div>
+      </div>
+      <div class="hud-group">
+        <button class="icon-btn" id="btn-practice" title="종목 선택">🎯</button>
+        <button class="icon-btn" id="btn-mute" title="소리 켜기/끄기">🔊</button>
+        <button class="icon-btn" id="btn-home" title="처음으로">🏠</button>
+      </div>
+    </header>
+
+    <div id="stage-wrap">
+      <canvas id="game-canvas"></canvas>
+      <div id="sport-badge">🥋 태권도 — 겨루기 돌려차기</div>
+
+      <div id="notice-layer" class="hidden">
+        <div class="notice-pill" id="notice-text">태권도 시작!</div>
+      </div>
+
+      <!-- 타이틀 화면 -->
+      <div id="title-screen" class="overlay">
+        <div class="logo-card">
+          <div class="logo-kicker">학교 축제 에디션</div>
+          <div class="logo-title">찰나의 리듬 스포츠 10</div>
+          <div class="logo-desc">동작 신호를 보고 찰나의 순간에 터치!</div>
+        </div>
+        <button class="btn-primary" id="btn-start-remix">🏆 10종목 리믹스 도전!</button>
+        <button class="btn-secondary" id="btn-open-practice">🎯 종목별 연습 모드</button>
+      </div>
+
+      <!-- 결과 화면 -->
+      <div id="result-screen" class="overlay hidden">
+        <div class="logo-title" id="res-heading" style="margin-bottom:14px;">참 잘했어요!</div>
+        <div class="result-card">
+          <div class="result-row"><span>도달 라운드</span><span id="res-round">1</span></div>
+          <div class="result-row"><span>성공 횟수</span><span id="res-hits">0회</span></div>
+          <div class="result-row"><span>최대 속도</span><span id="res-bpm">105 BPM</span></div>
+          <div class="result-row"><span>최종 점수</span><span id="res-score">0점</span></div>
+        </div>
+        <button class="btn-primary" id="btn-restart">다시 도전하기</button>
+        <button class="btn-secondary" id="btn-result-home">처음 화면으로</button>
+      </div>
+
+      <!-- 종목 선택 모달 -->
+      <div id="practice-modal" class="hidden">
+        <div class="modal-box">
+          <div class="modal-title">연습할 종목 선택</div>
+          <div class="sports-grid" id="sports-grid"></div>
+          <button class="btn-secondary" id="btn-close-modal" style="width:100%; margin:14px 0 0;">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="touch-pad">
+      <div class="pad-main">⚡ 찰나에 터치! (SPACE)</div>
+      <div class="pad-sub">예비 동작과 신호음 직후 리듬에 맞춰 딱 눌러주세요</div>
+    </div>
+  </div>
+
+  <script>
+    const SPORTS = [
+      { id: 'tkd', icon: '🥋', name: '태권도', desc: '겨루기 돌려차기', pitch: 330 },
+      { id: 'badminton', icon: '🏸', name: '배드민턴', desc: '점프 스매시', pitch: 440 },
+      { id: 'volleyball', icon: '🏐', name: '배구', desc: '철벽 블로킹', pitch: 294 },
+      { id: 'basketball', icon: '🏀', name: '농구', desc: '버저비터 3점슛', pitch: 370 },
+      { id: 'soccer', icon: '⚽', name: '축구', desc: 'PK 슈퍼 세이브', pitch: 247 },
+      { id: 'baseball', icon: '⚾', name: '야구', desc: '끝내기 홈런', pitch: 392 },
+      { id: 'tabletennis', icon: '🏓', name: '탁구', desc: '초고속 드라이브', pitch: 523 },
+      { id: 'archery', icon: '🏹', name: '양궁', desc: '퍼펙트 10점', pitch: 587 },
+      { id: 'fencing', icon: '🤺', name: '펜싱', desc: '번개 찌르기', pitch: 494 },
+      { id: 'judo', icon: '🥋', name: '유도', desc: '한판 업어치기', pitch: 262 }
+    ];
+
+    /* 이미지 프리로드 (.jpg) */
+    const images = {};
+    SPORTS.forEach(s => {
+      images[s.id] = {};
+      for (let i = 1; i <= 4; i++) {
+        const img = new Image();
+        img.src = `assets/${s.id}_${i}.jpg`;
+        images[s.id][i] = img;
+      }
+    });
+
+    /* 신나는 Web Audio 리듬 & 멜로디 엔진 */
+    let audioCtx = null;
+    let isMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playKick(time) {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(145, time);
+      osc.frequency.exponentialRampToValueAtTime(42, time + 0.13);
+      g.gain.setValueAtTime(0.45, time);
+      g.gain.exponentialRampToValueAtTime(0.001, time + 0.14);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(time); osc.stop(time + 0.15);
+    }
+
+    function playHat(time, vol = 0.08) {
+      const len = Math.floor(audioCtx.sampleRate * 0.04);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.3));
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(vol, time);
+      src.connect(g); g.connect(audioCtx.destination);
+      src.start(time);
+    }
+
+    function playTone(freq, dur, type = 'triangle', vol = 0.22, delay = 0) {
+      if (isMuted || !audioCtx) return;
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur);
+    }
+
+    const BASS_LINE = [130.81, 146.83, 164.81, 196.00]; // C3 D3 E3 G3
+    function playBeatSound(step) {
+      if (isMuted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const sp = SPORTS[state.sportIdx];
+      const beatSec = 60 / state.bpm;
+
+      // 기본 드럼 & 베이스 그루브
+      if (step === 0 || step === 2) playKick(now);
+      if (step === 1 || step === 3) playHat(now, 0.14);
+      if (state.bpm >= 117) playHat(now + beatSec * 0.5, 0.07); // 속도 오르면 8비트 하이햇 추가
+
+      const bassFreq = BASS_LINE[(state.round + step) % BASS_LINE.length];
+      playTone(bassFreq, 0.18, 'triangle', 0.22);
+
+      // 3박자(step 2): 동작 예비 신호음 (이 다음 박자가 찰나!)
+      if (step === 2) {
+        playTone(sp.pitch, 0.16, 'triangle', 0.28);
+        playTone(sp.pitch * 1.5, 0.12, 'sine', 0.18);
+      }
+      // 고BPM 흥겨운 브라스 코드 레이어
+      if (state.bpm >= 129 && step === 0) {
+        playTone(523.25, 0.14, 'sawtooth', 0.08);
+        playTone(659.25, 0.14, 'sawtooth', 0.08);
+      }
+    }
+
+    /* 게임 상태 */
+    const state = {
+      mode: 'title', // title | playing | ending | result
+      isRemix: true,
+      sportIdx: 0,
+      score: 0,
+      combo: 0,
+      lives: 3,
+      bpm: 105,
+      round: 0,
+      hits: 0,
+
+      step: -1, // 0, 1, 2(예비), 3(타격)
+      nextStepAt: 0,
+      targetHitAt: 0,
+      judgedThisRound: false,
+      cut: 1,
+
+      hitStop: 0,
+      shake: 0,
+      zoom: 1,
+      bounce: 0,
+      judgeText: '',
+      judgeColor: '#f59e0b',
+      judgeTimer: 0
+    };
+
+    /* 캔버스 설정 */
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = `${state.score.toLocaleString()}점`;
+      document.getElementById('hud-bpm').textContent = `${state.bpm} BPM`;
+      document.getElementById('hud-hearts').textContent =
+        '❤️'.repeat(Math.max(0, state.lives)) + '🤍'.repeat(Math.max(0, 3 - state.lives));
+
+      const sp = SPORTS[state.sportIdx];
+      document.getElementById('sport-badge').textContent = `${sp.icon} ${sp.name} — ${sp.desc}`;
+    }
+
+    let noticeTimer = null;
+    function showNotice(text, ms = 850) {
+      const layer = document.getElementById('notice-layer');
+      document.getElementById('notice-text').textContent = text;
+      layer.classList.remove('hidden');
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => layer.classList.add('hidden'), ms);
+    }
+
+    function setJudge(text, color) {
+      state.judgeText = text;
+      state.judgeColor = color;
+      state.judgeTimer = 34;
+    }
+
+    function registerMiss(msg = '아쉽다!') {
+      state.cut = 4;
+      state.combo = 0;
+      state.lives--;
+      state.shake = 12;
+      state.zoom = 0.96;
+      setJudge(msg, '#ef4444');
+      playTone(170, 0.25, 'sawtooth', 0.22);
+      playTone(115, 0.28, 'sine', 0.22, 0.06);
+      updateHUD();
+
+      if (state.lives <= 0) {
+        state.mode = 'ending';
+        setTimeout(showResult, 850);
+      }
+    }
+
+    function handleHit() {
+      if (state.mode !== 'playing' || state.judgedThisRound) return;
+      if (state.step < 2) return;
+
+      state.judgedThisRound = true;
+      const now = performance.now();
+      const beatMs = 60000 / state.bpm;
+      const diff = Math.abs(now - state.targetHitAt);
+
+      if (diff <= beatMs * 0.24) {
+        state.cut = 3;
+        state.hits++;
+        state.combo++;
+        const add = Math.round((100 + state.combo * 10) * (state.bpm / 105));
+        state.score += add;
+        state.hitStop = 4;
+        state.shake = 9;
+        state.zoom = 1.08;
+        setJudge(`찰나! +${add}`, '#facc15');
+        playTone(784, 0.14, 'triangle', 0.28);
+        playTone(1174, 0.22, 'sine', 0.24, 0.04);
+
+        if (state.hits % 4 === 0 && state.bpm < 177) {
+          state.bpm += 12;
+          showNotice(`⚡ SPEED UP! ${state.bpm} BPM`, 900);
+          playTone(1046, 0.24, 'triangle', 0.26, 0.08);
+        }
+      } else if (diff <= beatMs * 0.40) {
+        state.cut = 3;
+        state.hits++;
+        state.combo++;
+        state.score += 60;
+        state.shake = 5;
+        state.zoom = 1.04;
+        setJudge('좋아! +60', '#38bdf8');
+        playTone(659, 0.16, 'triangle', 0.24);
+      } else {
+        registerMiss(now < state.targetHitAt ? '너무 빨랐어!' : '조금 늦었어!');
+      }
+      updateHUD();
+    }
+
+    function startGame(isRemix, sportIdx = 0) {
+      initAudio();
+      document.getElementById('title-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('practice-modal').classList.add('hidden');
+
+      state.mode = 'playing';
+      state.isRemix = isRemix;
+      state.sportIdx = sportIdx;
+      state.score = 0;
+      state.combo = 0;
+      state.lives = 3;
+      state.bpm = 105;
+      state.round = 0;
+      state.hits = 0;
+      state.step = -1;
+      state.cut = 1;
+      state.judgedThisRound = false;
+      state.judgeTimer = 0;
+
+      state.nextStepAt = performance.now() + 350;
+      updateHUD();
+      showNotice(`${SPORTS[state.sportIdx].icon} ${SPORTS[state.sportIdx].name} 시작!`, 800);
+    }
+
+    function showResult() {
+      state.mode = 'result';
+      document.getElementById('res-heading').textContent =
+        state.score >= 1500 ? '🏅 리듬 마스터!' : state.score >= 700 ? '🔥 훌륭해요!' : '참 잘했어요!';
+      document.getElementById('res-round').textContent = `${state.round} 라운드`;
+      document.getElementById('res-hits').textContent = `${state.hits}회`;
+      document.getElementById('res-bpm').textContent = `${state.bpm} BPM`;
+      document.getElementById('res-score').textContent = `${state.score.toLocaleString()}점`;
+      document.getElementById('result-screen').classList.remove('hidden');
+    }
+
+    function goHome() {
+      state.mode = 'title';
+      document.getElementById('title-screen').classList.remove('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('practice-modal').classList.add('hidden');
+      document.getElementById('notice-layer').classList.add('hidden');
+    }
+
+    function tick(now) {
+      if (state.mode === 'playing') {
+        const beatMs = 60000 / state.bpm;
+
+        if (now >= state.nextStepAt) {
+          state.step = (state.step + 1) % 4;
+          state.nextStepAt = now + beatMs;
+          state.bounce = 1.0;
+
+          if (state.step === 0) {
+            state.round++;
+            state.cut = 1;
+            state.judgedThisRound = false;
+
+            if (state.isRemix && state.round > 1 && state.round % 2 === 1) {
+              state.sportIdx = (state.sportIdx + 1) % SPORTS.length;
+              const sp = SPORTS[state.sportIdx];
+              showNotice(`${sp.icon} ${sp.name}!`, 620);
+              updateHUD();
+            }
+          } else if (state.step === 2) {
+            state.cut = 2;
+            state.zoom = 1.03;
+            state.targetHitAt = now + beatMs;
+          }
+
+          playBeatSound(state.step);
+        }
+
+        if (
+          state.step === 3 &&
+          !state.judgedThisRound &&
+          now > state.targetHitAt + beatMs * 0.42
+        ) {
+          state.judgedThisRound = true;
+          registerMiss('타이밍 놓침!');
+        }
+      }
+
+      if (state.hitStop > 0) {
+        state.hitStop--;
+      } else {
+        if (state.shake > 0) state.shake--;
+        if (state.judgeTimer > 0) state.judgeTimer--;
+        state.zoom += (1 - state.zoom) * 0.14;
+        state.bounce *= 0.82;
+      }
+
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    function draw() {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+
+      if (state.shake > 0) {
+        ctx.translate((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 12);
+      }
+
+      const scale = state.zoom + state.bounce * 0.015;
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(scale, scale);
+      ctx.translate(-w / 2, -h / 2);
+
+      const sp = SPORTS[state.sportIdx];
+      const img = images[sp.id]?.[state.cut];
+
+      if (img && img.complete && img.naturalWidth > 0) {
+        const imgRatio = img.naturalWidth / img.naturalHeight;
+        const boxRatio = w / h;
+        let dw, dh, dx, dy;
+
+        if (imgRatio > boxRatio) {
+          dw = w;
+          dh = w / imgRatio;
+          dx = 0;
+          dy = (h - dh) / 2;
+        } else {
+          dh = h;
+          dw = h * imgRatio;
+          dx = (w - dw) / 2;
+          dy = 0;
+        }
+        ctx.drawImage(img, dx, dy, dw, dh);
+      } else {
+        ctx.fillStyle = '#f9f3e6';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#1a2536';
+        ctx.font = '900 26px Pretendard, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${sp.icon} ${sp.name} 로딩 중...`, w / 2, h / 2);
+      }
+
+      if (state.judgeTimer > 0) {
+        ctx.save();
+        ctx.translate(w / 2, h * 0.24);
+        ctx.font = `900 ${Math.min(46, Math.max(28, w * 0.06))}px Pretendard, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#1a2536';
+        ctx.lineWidth = 8;
+        ctx.strokeText(state.judgeText, 0, 0);
+        ctx.fillStyle = state.judgeColor;
+        ctx.fillText(state.judgeText, 0, 0);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    const grid = document.getElementById('sports-grid');
+    SPORTS.forEach((sp, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'sport-btn';
+      btn.innerHTML = `${sp.icon} ${sp.name}<span>${sp.desc}</span>`;
+      btn.onclick = () => startGame(false, idx);
+      grid.appendChild(btn);
+    });
+
+    document.getElementById('btn-start-remix').onclick = () => startGame(true, 0);
+    document.getElementById('btn-restart').onclick = () => startGame(state.isRemix, state.sportIdx);
+    document.getElementById('btn-result-home').onclick = goHome;
+    document.getElementById('btn-home').onclick = goHome;
+
+    document.getElementById('btn-open-practice').onclick = () =>
+      document.getElementById('practice-modal').classList.remove('hidden');
+    document.getElementById('btn-practice').onclick = () =>
+      document.getElementById('practice-modal').classList.remove('hidden');
+    document.getElementById('btn-close-modal').onclick = () =>
+      document.getElementById('practice-modal').classList.add('hidden');
+
+    document.getElementById('btn-mute').onclick = (e) => {
+      isMuted = !isMuted;
+      e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
+    };
+
+    const pad = document.getElementById('touch-pad');
+    const stageWrap = document.getElementById('stage-wrap');
+
+    function onPress(e) {
+      if (state.mode !== 'playing') return;
+      e.preventDefault();
+      pad.classList.add('pressed');
+      handleHit();
+    }
+
+    pad.addEventListener('pointerdown', onPress);
+    stageWrap.addEventListener('pointerdown', (e) => {
+      if (e.target === canvas) onPress(e);
+    });
+    window.addEventListener('pointerup', () => pad.classList.remove('pressed'));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        pad.classList.add('pressed');
+        handleHit();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space' || e.code === 'Enter') pad.classList.remove('pressed');
+    });
+
+    updateHUD();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
