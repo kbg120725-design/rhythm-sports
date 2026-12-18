@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>찰나의 배드민턴 (실시간 2D 버전)</title>
+  <title>찰나의 리듬 스포츠 10 (실시간 2D 완성판)</title>
   <style>
     :root {
       --bg: #f9f3e6;
@@ -13,11 +13,11 @@
       --gold: #f59e0b;
       --wood: #e5c384;
     }
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
       background: var(--navy);
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
       color: var(--navy);
     }
     #app {
@@ -26,24 +26,32 @@
       box-shadow: 0 0 40px rgba(0,0,0,0.6);
     }
     header {
-      flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
-      padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+      flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: max(10px, env(safe-area-inset-top)) 12px 10px;
       background: var(--bg); border-bottom: 4px solid var(--navy); z-index: 20;
     }
-    .hud-group { display: flex; align-items: center; gap: 8px; }
+    .hud-group { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
     .pill {
       background: #fff; border: 3px solid var(--navy); border-radius: 999px;
-      padding: 6px 14px; font-size: 14px; font-weight: 900; box-shadow: 2px 2px 0 var(--navy);
+      padding: 5px 11px; font-size: 13px; font-weight: 900; box-shadow: 2px 2px 0 var(--navy); white-space: nowrap;
     }
-    .hearts { font-size: 18px; letter-spacing: 2px; }
+    .hearts { font-size: 17px; letter-spacing: 1px; white-space: nowrap; }
     .icon-btn {
-      width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--navy);
-      background: #fff; font-size: 18px; cursor: pointer; box-shadow: 2px 2px 0 var(--navy);
+      width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--navy);
+      background: #fff; font-size: 17px; display: grid; place-items: center; cursor: pointer;
+      box-shadow: 2px 2px 0 var(--navy);
     }
+    .icon-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--navy); }
     #stage-wrap {
       position: relative; flex: 1 1 auto; width: 100%; background: #1e293b; overflow: hidden; cursor: pointer;
     }
     #game-canvas { width: 100%; height: 100%; display: block; }
+    #sport-badge {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      background: rgba(255,255,255,0.95); border: 3px solid var(--navy); border-radius: 999px;
+      padding: 5px 16px; font-size: 14px; font-weight: 900; box-shadow: 0 3px 0 var(--navy);
+      pointer-events: none; white-space: nowrap; z-index: 12;
+    }
     #touch-pad {
       flex: 0 0 auto; height: 19%; min-height: 98px; max-height: 150px;
       background: var(--wood); border-top: 4px solid var(--navy);
@@ -51,34 +59,61 @@
       cursor: pointer; padding-bottom: env(safe-area-inset-bottom);
     }
     #touch-pad.pressed { background: #d5ab63; }
-    .pad-main { font-size: clamp(22px, 4.5vw, 30px); font-weight: 900; text-shadow: 1px 1px 0 #fff; }
-    .pad-sub { margin-top: 4px; font-size: 13px; font-weight: 700; opacity: 0.8; }
+    .pad-main { font-size: clamp(21px, 4.5vw, 29px); font-weight: 900; text-shadow: 1px 1px 0 #fff; }
+    .pad-sub { margin-top: 4px; font-size: 12px; font-weight: 700; opacity: 0.82; }
     .overlay {
       position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; padding: 24px; text-align: center;
-      z-index: 40; background: radial-gradient(circle, #fff8ea 35%, #e7c78a 100%);
+      align-items: center; justify-content: center; padding: 20px; text-align: center;
+      z-index: 40; background: radial-gradient(circle, #fff8ea 35%, #e7c78a 100%); cursor: default;
     }
     .hidden { display: none !important; }
     .logo-card {
       background: #fff; border: 5px solid var(--navy); border-radius: 24px;
-      padding: 24px 32px; box-shadow: 8px 8px 0 var(--navy); transform: rotate(-1.5deg); margin-bottom: 24px;
+      padding: 22px 28px; box-shadow: 8px 8px 0 var(--navy); transform: rotate(-1.5deg); margin-bottom: 22px; max-width: 92%;
     }
-    .logo-title { font-size: clamp(28px, 6vw, 42px); font-weight: 900; margin: 6px 0; }
-    .btn-primary {
-      border: 4px solid var(--navy); border-radius: 999px; padding: 14px 38px;
-      font-size: 20px; font-weight: 900; color: #fff; background: var(--red);
-      cursor: pointer; box-shadow: 0 5px 0 var(--navy); min-width: 240px;
+    .logo-title { font-size: clamp(28px, 6vw, 42px); font-weight: 900; margin: 6px 0; line-height: 1.15; }
+    .btn-primary, .btn-secondary {
+      border: 4px solid var(--navy); border-radius: 999px; padding: 13px 32px;
+      font-size: 18px; font-weight: 900; color: #fff; cursor: pointer;
+      box-shadow: 0 5px 0 var(--navy); margin: 5px; min-width: 245px;
     }
-    .btn-primary:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--navy); }
+    .btn-primary { background: var(--red); }
+    .btn-secondary { background: var(--blue); font-size: 15px; padding: 11px 26px; }
+    .btn-primary:active, .btn-secondary:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--navy); }
+    #notice-layer {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(26,37,54,0.28); pointer-events: none; z-index: 30;
+    }
+    .notice-pill {
+      background: var(--gold); color: var(--navy); border: 4px solid var(--navy); border-radius: 18px;
+      padding: 12px 28px; font-size: clamp(22px, 5vw, 32px); font-weight: 900;
+      box-shadow: 6px 6px 0 var(--navy); transform: rotate(-2deg);
+    }
     .result-card {
       background: #fff; border: 4px solid var(--navy); border-radius: 20px;
-      padding: 20px; width: 100%; max-width: 340px; box-shadow: 6px 6px 0 var(--navy); margin-bottom: 18px;
+      padding: 18px; width: 100%; max-width: 340px; box-shadow: 6px 6px 0 var(--navy); margin-bottom: 16px;
     }
     .result-row {
       display: flex; justify-content: space-between; padding: 8px 0;
-      font-size: 17px; font-weight: 800; border-bottom: 2px dashed #cbd5e1;
+      font-size: 16px; font-weight: 800; border-bottom: 2px dashed #cbd5e1;
     }
-    .result-row:last-child { border-bottom: none; color: var(--red); font-size: 22px; padding-top: 12px; }
+    .result-row:last-child { border-bottom: none; color: var(--red); font-size: 21px; padding-top: 10px; }
+    #practice-modal {
+      position: absolute; inset: 0; background: rgba(26,37,54,0.85);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; cursor: default;
+    }
+    .modal-box {
+      width: 100%; max-width: 480px; max-height: 86%; overflow-y: auto;
+      background: var(--bg); border: 4px solid var(--navy); border-radius: 22px; padding: 18px;
+      box-shadow: 6px 6px 0 var(--navy);
+    }
+    .sports-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .sport-btn {
+      background: #fff; border: 3px solid var(--navy); border-radius: 14px; padding: 11px 10px;
+      font-size: 14px; font-weight: 900; text-align: left; cursor: pointer;
+      box-shadow: 2px 2px 0 var(--navy); display: flex; flex-direction: column; gap: 2px;
+    }
+    .sport-btn span { font-size: 11px; font-weight: 700; color: #64748b; }
   </style>
 </head>
 <body>
@@ -86,11 +121,11 @@
   <header>
     <div class="hud-group">
       <div class="pill" id="hud-score">0점</div>
-      <div class="pill" id="hud-combo">0 콤보</div>
       <div class="pill" id="hud-bpm">105 BPM</div>
       <div class="hearts" id="hud-hearts">❤️❤️❤️</div>
     </div>
     <div class="hud-group">
+      <button class="icon-btn" id="btn-practice" title="종목 선택">🎯</button>
       <button class="icon-btn" id="btn-mute" title="소리">🔊</button>
       <button class="icon-btn" id="btn-home" title="처음으로">🏠</button>
     </div>
@@ -98,498 +133,712 @@
 
   <div id="stage-wrap">
     <canvas id="game-canvas"></canvas>
+    <div id="sport-badge">🏸 배드민턴 — 점프 스매시</div>
+
+    <div id="notice-layer" class="hidden">
+      <div class="notice-pill" id="notice-text">배드민턴 시작!</div>
+    </div>
 
     <div id="title-screen" class="overlay">
       <div class="logo-card">
-        <div style="font-weight:900; color:#2563eb; font-size:15px;">실시간 2D 물리 리듬 버전</div>
-        <div class="logo-title">🏸 찰나의 배드민턴</div>
-        <div style="font-weight:700; color:#475569; font-size:14px;">날아오는 셔틀콕이 타점에 닿는 순간 점프 스매시!</div>
+        <div style="font-weight:900; color:#2563eb; font-size:14px;">실시간 2D 물리 리듬 액션</div>
+        <div class="logo-title">찰나의 리듬 스포츠 10</div>
+        <div style="font-weight:700; color:#475569; font-size:13px;">공과 상대의 움직임을 보고 찰나의 순간에 터치!</div>
       </div>
-      <button class="btn-primary" id="btn-start">🔥 경기 시작!</button>
+      <button class="btn-primary" id="btn-start-remix">🏆 10종목 리믹스 도전!</button>
+      <button class="btn-secondary" id="btn-open-practice">🎯 종목별 연습 모드</button>
     </div>
 
     <div id="result-screen" class="overlay hidden">
-      <div class="logo-title" id="res-title" style="margin-bottom:14px;">경기 종료!</div>
+      <div class="logo-title" id="res-heading" style="margin-bottom:12px;">참 잘했어요!</div>
       <div class="result-card">
-        <div class="result-row"><span>스매시 성공</span><span id="res-hits">0회</span></div>
+        <div class="result-row"><span>도달 라운드</span><span id="res-round">1</span></div>
+        <div class="result-row"><span>성공 횟수</span><span id="res-hits">0회</span></div>
         <div class="result-row"><span>최대 속도</span><span id="res-bpm">105 BPM</span></div>
         <div class="result-row"><span>최종 점수</span><span id="res-score">0점</span></div>
       </div>
       <button class="btn-primary" id="btn-restart">다시 도전하기</button>
+      <button class="btn-secondary" id="btn-result-home">처음 화면으로</button>
+    </div>
+
+    <div id="practice-modal" class="hidden">
+      <div class="modal-box">
+        <div style="font-size:19px; font-weight:900; text-align:center; margin-bottom:12px;">연습할 종목 선택</div>
+        <div class="sports-grid" id="sports-grid"></div>
+        <button class="btn-secondary" id="btn-close-modal" style="width:100%; margin:12px 0 0;">닫기</button>
+      </div>
     </div>
   </div>
 
   <div id="touch-pad">
     <div class="pad-main">⚡ 찰나에 터치! (SPACE)</div>
-    <div class="pad-sub">셔틀콕이 파란 선수의 타점 링에 닿을 때 딱 눌러주세요</div>
+    <div class="pad-sub">타점 링이 겹치는 순간에 딱 눌러주세요!</div>
   </div>
 </div>
 
 <script>
-  /* 1. 이미지 로드 + 흰 배경 자동 투명화 (PNG/JPG 모두 지원) */
-  const rawSprites = {};
-  const cleanSprites = {};
-  const SPRITE_FILES = {
-    bg: 'bg_badminton.png',
-    hero_idle: 'hero_idle.png',
-    hero_jump: 'hero_jump.png',
-    hero_smash: 'hero_smash.png',
-    hero_miss: 'hero_miss.png',
-    opp_idle: 'opp_idle.png',
-    opp_shock: 'opp_shock.png'
-  };
+const SPORTS = [
+  { id: 'badminton',   icon: '🏸', name: '배드민턴', desc: '점프 스매시',     pitch: 440, outdoor: false },
+  { id: 'tkd',         icon: '🥋', name: '태권도',   desc: '겨루기 돌려차기', pitch: 330, outdoor: false },
+  { id: 'volleyball',  icon: '🏐', name: '배구',     desc: '철벽 블로킹',     pitch: 294, outdoor: false },
+  { id: 'basketball',  icon: '🏀', name: '농구',     desc: '버저비터 3점슛',  pitch: 370, outdoor: false },
+  { id: 'soccer',      icon: '⚽', name: '축구',     desc: 'PK 슈퍼 세이브',  pitch: 247, outdoor: true  },
+  { id: 'baseball',    icon: '⚾', name: '야구',     desc: '끝내기 홈런',     pitch: 392, outdoor: true  },
+  { id: 'tabletennis', icon: '🏓', name: '탁구',     desc: '초고속 드라이브', pitch: 523, outdoor: false },
+  { id: 'archery',     icon: '🏹', name: '양궁',     desc: '퍼펙트 10점',     pitch: 587, outdoor: true  },
+  { id: 'fencing',     icon: '🤺', name: '펜싱',     desc: '번개 찌르기',     pitch: 494, outdoor: false },
+  { id: 'judo',        icon: '🥋', name: '유도',     desc: '한판 업어치기',   pitch: 262, outdoor: false }
+];
 
-  function stripOuterWhite(img) {
-    const c = document.createElement('canvas');
-    c.width = img.naturalWidth;
-    c.height = img.naturalHeight;
-    const xctx = c.getContext('2d');
-    xctx.drawImage(img, 0, 0);
-    const idata = xctx.getImageData(0, 0, c.width, c.height);
-    const d = idata.data;
-    const w = c.width, h = c.height;
+/* 1. 스프라이트 로드 (배드민턴 & 태권도 고화질 PNG + 배경) */
+const sprites = {};
+const SPRITE_LIST = {
+  bg_badminton: 'bg_badminton.png',
+  badminton_hero_idle: 'badminton_hero_idle.png',
+  badminton_hero_ready: 'badminton_hero_ready.png',
+  badminton_hero_action: 'badminton_hero_action.png',
+  badminton_hero_miss: 'badminton_hero_miss.png',
+  badminton_opp_idle: 'badminton_opp_idle.png',
+  badminton_opp_shock: 'badminton_opp_shock.png',
+  bg_tkd: 'bg_tkd.png',
+  tkd_hero_idle: 'tkd_hero_idle.png',
+  tkd_hero_ready: 'tkd_hero_ready.png',
+  tkd_hero_action: 'tkd_hero_action.png',
+  tkd_hero_miss: 'tkd_hero_miss.png',
+  tkd_opp_idle: 'tkd_opp_idle.png',
+  tkd_opp_shock: 'tkd_opp_shock.png'
+};
+Object.entries(SPRITE_LIST).forEach(([k, src]) => {
+  const img = new Image();
+  img.onload = () => { sprites[k] = img; };
+  img.src = src;
+});
 
-    // 이미 모서리가 투명하면 그대로 반환
-    if (d[3] < 20 && d[(w - 1) * 4 + 3] < 20) return c;
-
-    const visited = new Uint8Array(w * h);
-    const stack = [0, w - 1, (h - 1) * w, h * w - 1];
-    while (stack.length) {
-      const idx = stack.pop();
-      if (visited[idx]) continue;
-      const p = idx * 4;
-      if (d[p] >= 235 && d[p + 1] >= 235 && d[p + 2] >= 235) {
-        visited[idx] = 1;
-        d[p + 3] = 0;
-        const x = idx % w, y = (idx - x) / w;
-        if (x > 0) stack.push(idx - 1);
-        if (x < w - 1) stack.push(idx + 1);
-        if (y > 0) stack.push(idx - w);
-        if (y < h - 1) stack.push(idx + w);
-      }
-    }
-    xctx.putImageData(idata, 0, 0);
-    return c;
+/* 2. 신나는 Web Audio 리듬 엔진 */
+let audioCtx = null, isMuted = false;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playTone(freq, dur, type = 'triangle', vol = 0.22, delay = 0) {
+  if (isMuted || !audioCtx) return;
+  const t = audioCtx.currentTime + delay;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur);
+}
+function playKick(t) {
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(145, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13);
+  g.gain.setValueAtTime(0.42, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+  o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.15);
+}
+const BASS = [130.81, 146.83, 164.81, 196.00];
+function playBeat(step) {
+  if (isMuted || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const sp = SPORTS[state.sportIdx];
+  if (step === 0 || step === 2) playKick(now);
+  playTone(BASS[(state.round + step) % 4], 0.16, 'triangle', 0.2);
+  if (step === 2) {
+    playTone(sp.pitch, 0.16, 'triangle', 0.28);
+    playTone(sp.pitch * 1.5, 0.12, 'sine', 0.16);
   }
+}
 
-  Object.entries(SPRITE_FILES).forEach(([key, src]) => {
-    const img = new Image();
-    img.onload = () => {
-      rawSprites[key] = img;
-      cleanSprites[key] = key === 'bg' ? img : stripOuterWhite(img);
-    };
-    img.src = src;
+/* 3. 게임 상태 */
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = canvas.getBoundingClientRect();
+  canvas.width = Math.max(1, Math.floor(r.width * dpr));
+  canvas.height = Math.max(1, Math.floor(r.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const state = {
+  mode: 'title', isRemix: true, sportIdx: 0,
+  score: 0, combo: 0, lives: 3, bpm: 105, round: 0, hits: 0,
+  step: -1, nextStepAt: 0, beatStartAt: 0, targetHitAt: 0,
+  judged: false, resultType: 'none',
+  hitStop: 0, shake: 0, zoom: 1,
+  judgeText: '', judgeColor: '#facc15', judgeTimer: 0,
+  particles: [], trail: []
+};
+
+function spawnBurst(x, y, color, count = 18) {
+  for (let i = 0; i < count; i++) {
+    const a = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+    const s = 4 + Math.random() * 9;
+    state.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 26, color, size: 5 + Math.random() * 5 });
+  }
+}
+
+function updateHUD() {
+  document.getElementById('hud-score').textContent = `${state.score.toLocaleString()}점`;
+  document.getElementById('hud-bpm').textContent = `${state.bpm} BPM`;
+  document.getElementById('hud-hearts').textContent =
+    '❤️'.repeat(Math.max(0, state.lives)) + '🤍'.repeat(Math.max(0, 3 - state.lives));
+  const sp = SPORTS[state.sportIdx];
+  document.getElementById('sport-badge').textContent = `${sp.icon} ${sp.name} — ${sp.desc}`;
+}
+
+let noticeTimer = null;
+function showNotice(txt, ms = 750) {
+  const layer = document.getElementById('notice-layer');
+  document.getElementById('notice-text').textContent = txt;
+  layer.classList.remove('hidden');
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => layer.classList.add('hidden'), ms);
+}
+
+function startGame(isRemix, sportIdx = 0) {
+  initAudio();
+  document.getElementById('title-screen').classList.add('hidden');
+  document.getElementById('result-screen').classList.add('hidden');
+  document.getElementById('practice-modal').classList.add('hidden');
+  Object.assign(state, {
+    mode: 'playing', isRemix, sportIdx, score: 0, combo: 0, lives: 3, bpm: 105,
+    round: 0, hits: 0, step: -1, judged: false, resultType: 'none', judgeTimer: 0,
+    particles: [], trail: [], nextStepAt: performance.now() + 300
   });
+  updateHUD();
+  showNotice(`${SPORTS[sportIdx].icon} ${SPORTS[sportIdx].name} 시작!`, 750);
+}
 
-  /* 2. 오디오 엔진 */
-  let audioCtx = null, isMuted = false;
-  function initAudio() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+function triggerMiss(msg) {
+  state.resultType = 'miss';
+  state.combo = 0; state.lives--; state.shake = 12; state.zoom = 0.96;
+  state.judgeText = msg; state.judgeColor = '#ef4444'; state.judgeTimer = 34;
+  playTone(170, 0.24, 'sawtooth', 0.22);
+  updateHUD();
+  if (state.lives <= 0) {
+    state.mode = 'ending';
+    setTimeout(() => {
+      state.mode = 'result';
+      document.getElementById('res-heading').textContent =
+        state.score >= 1500 ? '🏅 리듬 마스터!' : state.score >= 700 ? '🔥 훌륭해요!' : '참 잘했어요!';
+      document.getElementById('res-round').textContent = `${state.round} 라운드`;
+      document.getElementById('res-hits').textContent = `${state.hits}회`;
+      document.getElementById('res-bpm').textContent = `${state.bpm} BPM`;
+      document.getElementById('res-score').textContent = `${state.score.toLocaleString()}점`;
+      document.getElementById('result-screen').classList.remove('hidden');
+    }, 850);
   }
-  function playTone(freq, dur, type = 'triangle', vol = 0.22, delay = 0) {
-    if (isMuted || !audioCtx) return;
-    const t = audioCtx.currentTime + delay;
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(vol, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(t); o.stop(t + dur);
-  }
-  function playBeat(step) {
-    if (step === 0) playTone(120, 0.14, 'sine', 0.35);
-    if (step === 1) playTone(260, 0.08, 'triangle', 0.15);
-    if (step === 2) { playTone(440, 0.14, 'triangle', 0.26); playTone(660, 0.1, 'sine', 0.16); }
-    if (step === 3) playTone(165, 0.1, 'sine', 0.14);
-  }
+}
 
-  /* 3. 게임 상태 & 실시간 물리 객체 */
-  const canvas = document.getElementById('game-canvas');
-  const ctx = canvas.getContext('2d');
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const r = canvas.getBoundingClientRect();
-    canvas.width = Math.max(1, Math.floor(r.width * dpr));
-    canvas.height = Math.max(1, Math.floor(r.height * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+function handleHit() {
+  if (state.mode !== 'playing' || state.judged || state.step < 2) return;
+  state.judged = true;
+  const now = performance.now();
+  const beatMs = 60000 / state.bpm;
+  const diff = Math.abs(now - state.targetHitAt);
+  const r = canvas.getBoundingClientRect();
+
+  if (diff <= beatMs * 0.24) {
+    state.resultType = 'hit'; state.hits++; state.combo++;
+    const add = Math.round((100 + state.combo * 12) * (state.bpm / 105));
+    state.score += add; state.hitStop = 4; state.shake = 9; state.zoom = 1.07;
+    state.judgeText = `🔥 찰나! +${add}`; state.judgeColor = '#facc15'; state.judgeTimer = 36;
+    playTone(880, 0.14, 'triangle', 0.28); playTone(1320, 0.2, 'sine', 0.22, 0.03);
+    spawnBurst(r.width * 0.45, r.height * 0.45, '#facc15', 20);
+    if (state.hits % 4 === 0 && state.bpm < 165) {
+      state.bpm += 10;
+      showNotice(`⚡ SPEED UP! ${state.bpm} BPM`, 850);
+    }
+  } else if (diff <= beatMs * 0.40) {
+    state.resultType = 'hit'; state.hits++; state.combo++;
+    state.score += 60; state.shake = 5; state.zoom = 1.04;
+    state.judgeText = '좋아! +60'; state.judgeColor = '#38bdf8'; state.judgeTimer = 32;
+    playTone(660, 0.14, 'triangle', 0.24);
+  } else {
+    triggerMiss(now < state.targetHitAt ? '너무 빨랐어!' : '조금 늦었어!');
   }
-  window.addEventListener('resize', resize);
-  resize();
+  updateHUD();
+}
 
-  const state = {
-    mode: 'title',
-    score: 0, combo: 0, lives: 3, bpm: 105, hits: 0,
-    step: -1, nextStepAt: 0, beatStartAt: 0, targetHitAt: 0,
-    judged: false, resultType: 'none', // none | smash | miss
-    hitStop: 0, shake: 0, zoom: 1,
-    judgeText: '', judgeColor: '#facc15', judgeTimer: 0,
-    particles: [],
-    trail: []
-  };
-
-  function spawnBurst(x, y, color, count = 18) {
-    for (let i = 0; i < count; i++) {
-      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
-      const spd = 4 + Math.random() * 9;
-      state.particles.push({
-        x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-        life: 24 + Math.random() * 12, color, size: 4 + Math.random() * 6
-      });
+/* 4. 만화 스타일 배경 그리기 (이미지 없는 8종목용 — 닌텐도 리듬세상 톤 통일) */
+function drawGymBase(w, h, floorColor, lineColor) {
+  // 벽
+  ctx.fillStyle = '#f6ebd4'; ctx.fillRect(0, 0, w, h * 0.58);
+  ctx.fillStyle = '#c98e4b'; ctx.fillRect(0, h * 0.36, w, h * 0.22);
+  ctx.strokeStyle = '#1a2536'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, h * 0.36); ctx.lineTo(w, h * 0.36); ctx.stroke();
+  // 창문
+  ctx.fillStyle = '#fff9eb';
+  for (let i = 0; i < 4; i++) {
+    const wx = (i < 2 ? 0.05 + i * 0.12 : 0.72 + (i - 2) * 0.12) * w;
+    ctx.fillRect(wx, h * 0.06, w * 0.1, h * 0.12);
+    ctx.strokeRect(wx, h * 0.06, w * 0.1, h * 0.12);
+  }
+  // 관중 (간단한 귀여운 실루엣)
+  const colors = ['#ef4444','#3b82f6','#f59e0b','#10b981','#ec4899','#8b5cf6'];
+  for (let side = 0; side < 2; side++) {
+    for (let i = 0; i < 5; i++) {
+      const cx = (side === 0 ? 0.06 + i * 0.055 : 0.72 + i * 0.055) * w;
+      const cy = h * 0.43 + (i % 2) * 8;
+      ctx.fillStyle = colors[(i + side * 3) % colors.length];
+      ctx.beginPath(); ctx.roundRect(cx - 12, cy, 24, 24, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffcca3';
+      ctx.beginPath(); ctx.arc(cx, cy - 8, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
   }
+  // 바닥
+  ctx.fillStyle = floorColor; ctx.fillRect(0, h * 0.58, w, h * 0.42);
+  ctx.strokeStyle = '#1a2536'; ctx.beginPath(); ctx.moveTo(0, h * 0.58); ctx.lineTo(w, h * 0.58); ctx.stroke();
+  // 코트 라인
+  ctx.strokeStyle = lineColor; ctx.lineWidth = 4;
+  ctx.strokeRect(w * 0.08, h * 0.65, w * 0.84, h * 0.28);
+}
 
-  function updateHUD() {
-    document.getElementById('hud-score').textContent = `${state.score.toLocaleString()}점`;
-    document.getElementById('hud-combo').textContent = `${state.combo} 콤보`;
-    document.getElementById('hud-bpm').textContent = `${state.bpm} BPM`;
-    document.getElementById('hud-hearts').textContent =
-      '❤️'.repeat(Math.max(0, state.lives)) + '🤍'.repeat(Math.max(0, 3 - state.lives));
+function drawOutdoorBase(w, h, grassColor) {
+  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.55);
+  sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#bae6fd');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h * 0.55);
+  // 구름
+  ctx.fillStyle = '#fff';
+  [[0.18, 0.15, 28], [0.55, 0.12, 22], [0.82, 0.18, 26]].forEach(([rx, ry, rr]) => {
+    ctx.beginPath(); ctx.arc(w*rx, h*ry, rr, 0, Math.PI*2);
+    ctx.arc(w*rx+rr*0.9, h*ry+4, rr*0.75, 0, Math.PI*2);
+    ctx.arc(w*rx-rr*0.9, h*ry+5, rr*0.7, 0, Math.PI*2); ctx.fill();
+  });
+  // 스탠드
+  ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0, h * 0.36, w, h * 0.20);
+  ctx.strokeStyle = '#1a2536'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, h * 0.36); ctx.lineTo(w, h * 0.36); ctx.stroke();
+  // 잔디
+  ctx.fillStyle = grassColor; ctx.fillRect(0, h * 0.56, w, h * 0.44);
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  for (let i = 0; i < 6; i += 2) ctx.fillRect(w * (i / 6), h * 0.56, w / 6, h * 0.44);
+  ctx.strokeStyle = '#1a2536'; ctx.beginPath(); ctx.moveTo(0, h * 0.56); ctx.lineTo(w, h * 0.56); ctx.stroke();
+}
+
+function drawBackground(id, w, h) {
+  const bgImg = sprites['bg_' + id];
+  if (bgImg) {
+    const ir = bgImg.naturalWidth / bgImg.naturalHeight, br = w / h;
+    let dw, dh, dx, dy;
+    if (ir > br) { dh = h; dw = h * ir; dx = (w - dw) / 2; dy = 0; }
+    else { dw = w; dh = w / ir; dx = 0; dy = (h - dh) / 2; }
+    ctx.drawImage(bgImg, dx, dy, dw, dh);
+    return;
   }
-
-  function startGame() {
-    initAudio();
-    document.getElementById('title-screen').classList.add('hidden');
-    document.getElementById('result-screen').classList.add('hidden');
-    Object.assign(state, {
-      mode: 'playing', score: 0, combo: 0, lives: 3, bpm: 105, hits: 0,
-      step: -1, judged: false, resultType: 'none', judgeTimer: 0,
-      particles: [], trail: [], nextStepAt: performance.now() + 300
+  ctx.save();
+  if (id === 'volleyball') {
+    drawGymBase(w, h, '#e8b96b', '#ffffff');
+    // 중앙 높은 네트
+    ctx.fillStyle = '#64748b'; ctx.fillRect(w*0.49, h*0.30, 12, h*0.58);
+    ctx.strokeStyle = '#1a2536'; ctx.lineWidth = 3; ctx.strokeRect(w*0.49, h*0.30, 12, h*0.58);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(w*0.485, h*0.30, 22, h*0.26);
+    ctx.strokeRect(w*0.485, h*0.30, 22, h*0.26);
+  } else if (id === 'basketball') {
+    drawGymBase(w, h, '#e6b15c', '#ffffff');
+    // 오른쪽 골대
+    ctx.strokeStyle = '#1a2536'; ctx.lineWidth = 4;
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(w*0.85, h*0.18, 16, h*0.20); ctx.strokeRect(w*0.85, h*0.18, 16, h*0.20);
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(w*0.77, h*0.34); ctx.lineTo(w*0.85, h*0.34); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(w*0.78, h*0.34); ctx.lineTo(w*0.80, h*0.44); ctx.lineTo(w*0.84, h*0.34); ctx.stroke();
+  } else if (id === 'soccer') {
+    drawOutdoorBase(w, h, '#4ade80');
+    // 왼쪽 골대
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 8;
+    ctx.strokeRect(w*0.04, h*0.42, w*0.16, h*0.40);
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2;
+    for (let x = 0.06; x < 0.20; x += 0.025) { ctx.beginPath(); ctx.moveTo(w*x, h*0.42); ctx.lineTo(w*x, h*0.82); ctx.stroke(); }
+  } else if (id === 'baseball') {
+    drawOutdoorBase(w, h, '#4ade80');
+    // 흙 타석 & 마운드
+    ctx.fillStyle = '#c8925a'; ctx.strokeStyle = '#1a2536'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(w*0.25, h*0.84, w*0.15, h*0.08, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(w*0.76, h*0.76, w*0.10, h*0.05, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  } else if (id === 'tabletennis') {
+    drawGymBase(w, h, '#e8b96b', '#f8fafc');
+    // 파란 탁구대
+    ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = '#1a2536'; ctx.lineWidth = 4;
+    ctx.fillRect(w*0.24, h*0.64, w*0.52, h*0.08); ctx.strokeRect(w*0.24, h*0.64, w*0.52, h*0.08);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(w*0.30, h*0.72, 12, h*0.16); ctx.fillRect(w*0.68, h*0.72, 12, h*0.16);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(w*0.495, h*0.57, 8, h*0.08); ctx.strokeRect(w*0.495, h*0.57, 8, h*0.08);
+  } else if (id === 'archery') {
+    drawOutdoorBase(w, h, '#65a30d');
+    // 오른쪽 과녁
+    const tx = w*0.82, ty = h*0.56, tr = Math.min(w, h)*0.14;
+    [['#fff',1],['#1e293b',0.8],['#3b82f6',0.6],['#ef4444',0.4],['#facc15',0.2]].forEach(([c, r]) => {
+      ctx.fillStyle = c; ctx.strokeStyle = '#1a2536'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(tx, ty, tr*r*0.55, tr*r, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
     });
-    updateHUD();
+  } else if (id === 'fencing') {
+    drawGymBase(w, h, '#e8b96b', '#ffffff');
+    // 은색 피스트
+    ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#1a2536'; ctx.lineWidth = 4;
+    ctx.fillRect(w*0.06, h*0.74, w*0.88, h*0.14); ctx.strokeRect(w*0.06, h*0.74, w*0.88, h*0.14);
+  } else if (id === 'judo') {
+    drawGymBase(w, h, '#e8b96b', '#ffffff');
+    // 노랑/빨강 다다미
+    ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#1a2536'; ctx.lineWidth = 4;
+    ctx.fillRect(w*0.10, h*0.64, w*0.80, h*0.26); ctx.strokeRect(w*0.10, h*0.64, w*0.80, h*0.26);
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(w*0.18, h*0.69, w*0.64, h*0.16); ctx.strokeRect(w*0.18, h*0.69, w*0.64, h*0.16);
+  }
+  ctx.restore();
+}
+
+/* 5. 실시간 관절 만화 캐릭터 그리기 (8종목용 — 배드민턴/태권도 캐릭터와 동일 디자인) */
+function drawCartoonFighter(x, y, size, isHero, pose, sportId) {
+  ctx.save();
+  ctx.translate(x, y);
+  const dir = isHero ? 1 : -1;
+  ctx.scale(dir, 1);
+
+  const mainCol = isHero ? '#2563eb' : '#dc2626';
+  const uniformCol = (sportId === 'fencing' || sportId === 'judo') ? '#ffffff' : mainCol;
+  const s = size / 140;
+  ctx.scale(s, s);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#1a2536';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  // 기울기 & 포즈
+  if (pose === 'action') ctx.rotate(0.14);
+  if (pose === 'miss') ctx.rotate(-0.22);
+  if (pose === 'shock') ctx.rotate(-0.35);
+
+  // 다리
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.roundRect(-22, -48, 18, 30, 6); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(4, -48, 18, 30, 6); ctx.fill(); ctx.stroke();
+  // 신발
+  ctx.fillStyle = mainCol;
+  ctx.beginPath(); ctx.roundRect(-26, -18, 24, 14, 6); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(4, -18, 26, 14, 6); ctx.fill(); ctx.stroke();
+
+  // 몸통
+  ctx.fillStyle = uniformCol;
+  ctx.beginPath(); ctx.roundRect(-24, -92, 48, 48, 12); ctx.fill(); ctx.stroke();
+  if (sportId === 'judo') {
+    ctx.fillStyle = '#1a2536'; ctx.fillRect(-24, -56, 48, 8);
   }
 
-  function triggerMiss(msg) {
-    state.resultType = 'miss';
-    state.combo = 0;
-    state.lives--;
-    state.shake = 12;
-    state.judgeText = msg; state.judgeColor = '#ef4444'; state.judgeTimer = 36;
-    playTone(170, 0.24, 'sawtooth', 0.22);
-    updateHUD();
-    if (state.lives <= 0) {
-      state.mode = 'ending';
-      setTimeout(() => {
-        state.mode = 'result';
-        document.getElementById('res-hits').textContent = `${state.hits}회`;
-        document.getElementById('res-bpm').textContent = `${state.bpm} BPM`;
-        document.getElementById('res-score').textContent = `${state.score.toLocaleString()}점`;
-        document.getElementById('result-screen').classList.remove('hidden');
-      }, 900);
-    }
+  // 머리
+  ctx.fillStyle = '#ffcca3';
+  ctx.beginPath(); ctx.arc(0, -112, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // 머리카락
+  ctx.fillStyle = isHero ? '#261e1b' : '#6b3e26';
+  ctx.beginPath(); ctx.arc(0, -118, 25, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // 머리띠
+  ctx.fillStyle = mainCol;
+  ctx.fillRect(-24, -126, 48, 9); ctx.strokeRect(-24, -126, 48, 9);
+
+  // 표정
+  if (pose === 'miss') {
+    ctx.beginPath(); ctx.arc(-6, -110, 5, 0, Math.PI*2); ctx.arc(10, -110, 5, 0, Math.PI*2); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#1a2536';
+    ctx.beginPath(); ctx.arc(-4, -111, 3.5, 0, Math.PI*2); ctx.arc(11, -111, 3.5, 0, Math.PI*2); ctx.fill();
+  }
+  if (pose === 'action' || pose === 'shock') {
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(5, -98, 6, 0, Math.PI*2); ctx.fill(); ctx.stroke();
   }
 
-  function handleHit() {
-    if (state.mode !== 'playing' || state.judged || state.step < 2) return;
-    state.judged = true;
-    const now = performance.now();
-    const beatMs = 60000 / state.bpm;
-    const diff = Math.abs(now - state.targetHitAt);
+  // 팔 + 종목별 장비
+  const armAng = pose === 'ready' ? -0.9 : pose === 'action' ? 0.5 : -0.2;
+  ctx.save();
+  ctx.translate(14, -80);
+  ctx.rotate(armAng);
+  ctx.fillStyle = '#ffcca3';
+  ctx.beginPath(); ctx.roundRect(0, -7, 34, 14, 7); ctx.fill(); ctx.stroke();
 
-    if (diff <= beatMs * 0.24) {
-      state.resultType = 'smash';
-      state.hits++; state.combo++;
-      const add = Math.round((100 + state.combo * 15) * (state.bpm / 105));
-      state.score += add;
-      state.hitStop = 5; state.shake = 10; state.zoom = 1.08;
-      state.judgeText = `🔥 퍼펙트 스매시! +${add}`; state.judgeColor = '#facc15'; state.judgeTimer = 38;
-      playTone(880, 0.14, 'triangle', 0.3); playTone(1320, 0.2, 'sine', 0.24, 0.03);
-      const r = canvas.getBoundingClientRect();
-      spawnBurst(r.width * 0.31, r.height * 0.38, '#facc15', 22);
-      if (state.hits % 4 === 0 && state.bpm < 165) state.bpm += 10;
-    } else if (diff <= beatMs * 0.40) {
-      state.resultType = 'smash';
-      state.hits++; state.combo++;
-      state.score += 60;
-      state.shake = 6; state.zoom = 1.04;
-      state.judgeText = '좋아! +60'; state.judgeColor = '#38bdf8'; state.judgeTimer = 34;
-      playTone(660, 0.14, 'triangle', 0.24);
-    } else {
-      triggerMiss(now < state.targetHitAt ? '너무 빨랐어!' : '조금 늦었어!');
-    }
-    updateHUD();
+  if (sportId === 'baseball' && isHero) {
+    ctx.fillStyle = '#d97706';
+    ctx.beginPath(); ctx.roundRect(26, -6, 56, 12, 5); ctx.fill(); ctx.stroke();
+  } else if (sportId === 'tabletennis') {
+    ctx.fillStyle = mainCol;
+    ctx.beginPath(); ctx.arc(40, 0, 12, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  } else if (sportId === 'archery' && isHero) {
+    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(24, 0, 28, -1.1, 1.1); ctx.stroke();
+  } else if (sportId === 'fencing') {
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(95, 0); ctx.stroke();
   }
+  ctx.restore();
+  ctx.restore();
+}
 
-  /* 4. 실시간 셔틀콕 그리기 (진행 방향 회전) */
-  function drawShuttlecock(x, y, angle, isFire) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-
-    if (isFire) {
-      ctx.beginPath();
-      ctx.arc(0, 0, 22, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
-      ctx.fill();
-    }
-
-    // 깃털 (뒤쪽)
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#1a2536';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(-4, -5);
-    ctx.lineTo(-22, -12);
-    ctx.lineTo(-18, 0);
-    ctx.lineTo(-22, 12);
-    ctx.lineTo(-4, 5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // 코르크 (앞쪽)
+/* 6. 실시간 공/화살/셔틀콕 그리기 */
+function drawProjectile(id, x, y, ang, isFire) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(ang);
+  if (isFire) {
+    ctx.fillStyle = 'rgba(250,204,21,0.45)';
+    ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.strokeStyle = '#1a2536'; ctx.lineWidth = 2.5;
+  if (id === 'badminton') {
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.moveTo(-4,-5); ctx.lineTo(-22,-12); ctx.lineTo(-18,0); ctx.lineTo(-22,12); ctx.lineTo(-4,5); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = isFire ? '#ef4444' : '#f8fafc';
-    ctx.beginPath();
-    ctx.arc(2, 0, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.restore();
+    ctx.beginPath(); ctx.arc(2, 0, 7, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  } else if (id === 'archery') {
+    ctx.strokeStyle = '#1a2536'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(22, 0); ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(14, -6); ctx.lineTo(14, 6); ctx.closePath(); ctx.fill();
+  } else {
+    const colors = { volleyball:'#facc15', basketball:'#ea580c', soccer:'#ffffff', baseball:'#ffffff', tabletennis:'#f97316' };
+    const rad = id === 'tabletennis' ? 9 : id === 'baseball' ? 11 : 17;
+    ctx.fillStyle = colors[id] || '#ffffff';
+    ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI*2); ctx.fill(); ctx.stroke();
   }
+  ctx.restore();
+}
 
-  /* 5. 메인 루프 */
-  function tick(now) {
-    const beatMs = 60000 / state.bpm;
-
-    if (state.mode === 'playing') {
-      if (now >= state.nextStepAt) {
-        state.step = (state.step + 1) % 4;
-        state.beatStartAt = now;
-        state.nextStepAt = now + beatMs;
-        if (state.step === 0) {
-          state.judged = false;
-          state.resultType = 'none';
-          state.trail = [];
-        } else if (state.step === 2) {
-          state.targetHitAt = now + beatMs;
+/* 7. 메인 루프 */
+function tick(now) {
+  const beatMs = 60000 / state.bpm;
+  if (state.mode === 'playing') {
+    if (now >= state.nextStepAt) {
+      state.step = (state.step + 1) % 4;
+      state.beatStartAt = now;
+      state.nextStepAt = now + beatMs;
+      if (state.step === 0) {
+        state.round++;
+        state.judged = false;
+        state.resultType = 'none';
+        state.trail = [];
+        if (state.isRemix && state.round > 1 && state.round % 2 === 1) {
+          state.sportIdx = (state.sportIdx + 1) % SPORTS.length;
+          const sp = SPORTS[state.sportIdx];
+          showNotice(`${sp.icon} ${sp.name}!`, 620);
+          updateHUD();
         }
-        playBeat(state.step);
+      } else if (state.step === 2) {
+        state.targetHitAt = now + beatMs;
       }
-
-      if (state.step === 3 && !state.judged && now > state.targetHitAt + beatMs * 0.42) {
-        state.judged = true;
-        triggerMiss('타이밍 놓침!');
-      }
+      playBeat(state.step);
     }
-
-    if (state.hitStop > 0) {
-      state.hitStop--;
-    } else {
-      if (state.shake > 0) state.shake--;
-      if (state.judgeTimer > 0) state.judgeTimer--;
-      state.zoom += (1 - state.zoom) * 0.14;
-      state.particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.life--; });
-      state.particles = state.particles.filter(p => p.life > 0);
+    if (state.step === 3 && !state.judged && now > state.targetHitAt + beatMs * 0.42) {
+      state.judged = true;
+      triggerMiss('타이밍 놓침!');
     }
-
-    render(now, beatMs);
-    requestAnimationFrame(tick);
   }
 
-  function render(now, beatMs) {
-    const rect = canvas.getBoundingClientRect();
-    const w = rect.width, h = rect.height;
-    ctx.clearRect(0, 0, w, h);
+  if (state.hitStop > 0) state.hitStop--;
+  else {
+    if (state.shake > 0) state.shake--;
+    if (state.judgeTimer > 0) state.judgeTimer--;
+    state.zoom += (1 - state.zoom) * 0.14;
+    state.particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.life--; });
+    state.particles = state.particles.filter(p => p.life > 0);
+  }
+  render(now, beatMs);
+  requestAnimationFrame(tick);
+}
 
-    ctx.save();
-    if (state.shake > 0) ctx.translate((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 12);
-    ctx.translate(w / 2, h / 2);
-    ctx.scale(state.zoom, state.zoom);
-    ctx.translate(-w / 2, -h / 2);
+function render(now, beatMs) {
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width, h = rect.height;
+  ctx.clearRect(0, 0, w, h);
 
-    // 1) 빈 체육관 배경
-    const bg = cleanSprites.bg;
-    if (bg) {
-      const ir = bg.naturalWidth / bg.naturalHeight;
-      const br = w / h;
-      let dw, dh, dx, dy;
-      if (ir > br) { dh = h; dw = h * ir; dx = (w - dw) / 2; dy = 0; }
-      else { dw = w; dh = w / ir; dx = 0; dy = (h - dh) / 2; }
-      ctx.drawImage(bg, dx, dy, dw, dh);
-    } else {
-      ctx.fillStyle = '#3b8256'; ctx.fillRect(0, 0, w, h);
-    }
+  ctx.save();
+  if (state.shake > 0) ctx.translate((Math.random()-0.5)*14, (Math.random()-0.5)*12);
+  ctx.translate(w/2, h/2); ctx.scale(state.zoom, state.zoom); ctx.translate(-w/2, -h/2);
 
-    // 4박자 진행률 (0.0 ~ 4.0)
-    const stepFrac = Math.min(1, Math.max(0, (now - state.beatStartAt) / beatMs));
-    const cycleT = state.mode === 'playing' && state.step >= 0 ? state.step + stepFrac : 0;
+  const sp = SPORTS[state.sportIdx];
+  const id = sp.id;
+  drawBackground(id, w, h);
 
-    const floorY = h * 0.84;
-    const heroBaseX = w * 0.27;
-    const oppBaseX = w * 0.75;
-    const spriteSize = Math.min(w * 0.27, h * 0.44);
+  const stepFrac = Math.min(1, Math.max(0, (now - state.beatStartAt) / beatMs));
+  const cycleT = state.mode === 'playing' && state.step >= 0 ? state.step + stepFrac : 0;
+  const floorY = h * 0.85;
+  const bounce = Math.abs(Math.sin(cycleT * Math.PI)) * 9;
+  const spriteSize = Math.min(w * 0.27, h * 0.44);
 
-    // 2) 파란 주인공 실시간 위치 & 점프 물리
-    let heroX = heroBaseX, heroY = floorY, heroKey = 'hero_idle';
-    const bounce = Math.abs(Math.sin(cycleT * Math.PI)) * 10;
+  const isCombat = (id === 'tkd' || id === 'fencing' || id === 'judo');
+  const isSoloTarget = (id === 'basketball' || id === 'archery');
 
-    if (state.resultType === 'smash') {
-      const p = Math.min(1, Math.max(0, cycleT - 3));
-      const jumpH = Math.sin((0.5 + p * 0.5) * Math.PI) * (h * 0.22);
-      heroY = floorY - Math.max(0, jumpH);
-      heroX = heroBaseX + 18;
-      heroKey = 'hero_smash';
+  let heroX = w * 0.27, heroY = floorY - bounce, heroPose = 'idle';
+  let oppX = w * 0.74, oppY = floorY - bounce, oppPose = 'idle';
+
+  if (isCombat) {
+    // 상대가 0~3박자에 다가오고, 3박자에 타격!
+    const approach = Math.min(1, cycleT / 3.0);
+    oppX = w * 0.78 - approach * (w * 0.28);
+    if (state.resultType === 'hit') {
+      heroPose = 'action'; heroX = w * 0.36;
+      const kp = Math.min(1, Math.max(0, (cycleT - 3.0) / 0.5));
+      oppPose = 'shock'; oppX = w * 0.52 + kp * (w * 0.26); oppY = floorY - Math.sin(kp * Math.PI) * 35;
     } else if (state.resultType === 'miss') {
-      heroKey = 'hero_miss';
-      heroX = heroBaseX - 16;
-      heroY = floorY;
+      heroPose = 'miss'; heroX = w * 0.22;
+    } else if (cycleT >= 2.0) {
+      heroPose = 'ready'; heroX = w * 0.30;
+    }
+  } else {
+    // 구기/양궁 종목
+    if (state.resultType === 'hit') {
+      heroPose = 'action';
+      if (id === 'badminton' || id === 'volleyball' || id === 'basketball') {
+        const p = Math.min(1, Math.max(0, cycleT - 3));
+        heroY = floorY - Math.max(0, Math.sin((0.5 + p * 0.5) * Math.PI) * (h * 0.22));
+      } else if (id === 'soccer') {
+        heroX = w * 0.22; heroY = floorY - 30;
+      }
+      if (!isSoloTarget && cycleT > 3.15) {
+        const kp = Math.min(1, (cycleT - 3.15) / 0.5);
+        oppPose = 'shock'; oppX = w * 0.74 + kp * 40; oppY = floorY - Math.sin(kp * Math.PI) * 26;
+      }
+    } else if (state.resultType === 'miss') {
+      heroPose = 'miss';
     } else if (cycleT >= 2.0 && cycleT < 3.4) {
-      // 점프 상승 포물선!
-      const jp = Math.min(1, (cycleT - 2.0) / 1.0);
-      const jumpH = Math.sin(jp * Math.PI * 0.55) * (h * 0.23);
-      heroY = floorY - jumpH;
-      heroX = heroBaseX + jp * 18;
-      heroKey = 'hero_jump';
-    } else {
-      heroY = floorY - bounce;
+      heroPose = 'ready';
+      if (id === 'badminton' || id === 'volleyball' || id === 'basketball') {
+        const jp = Math.min(1, (cycleT - 2.0) / 1.0);
+        heroY = floorY - Math.sin(jp * Math.PI * 0.55) * (h * 0.22);
+      }
+    }
+  }
+
+  // 바닥 그림자
+  const drawShadow = (x, y) => {
+    const hr = Math.max(0.35, 1 - (floorY - y) / (h * 0.35));
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
+    ctx.beginPath(); ctx.ellipse(x, floorY + 4, spriteSize * 0.3 * hr, spriteSize * 0.08 * hr, 0, 0, Math.PI * 2); ctx.fill();
+  };
+  drawShadow(heroX, heroY);
+  if (!isSoloTarget) drawShadow(oppX, oppY);
+
+  // 캐릭터 그리기 (배드민턴/태권도는 PNG 스프라이트, 나머지는 통일 스타일 관절 캐릭터)
+  const drawChar = (isHero, pose, cx, cy) => {
+    const key = `${id}_${isHero ? 'hero' : 'opp'}_${pose}`;
+    const img = sprites[key];
+    if (img) ctx.drawImage(img, cx - spriteSize/2, cy - spriteSize, spriteSize, spriteSize);
+    else drawCartoonFighter(cx, cy, spriteSize * 0.88, isHero, pose, id);
+  };
+  if (!isSoloTarget) drawChar(false, oppPose, oppX, oppY);
+  drawChar(true, heroPose, heroX, heroY);
+
+  // 타점 가이드 링 & 실시간 공/화살 물리
+  if (state.mode === 'playing' && state.step >= 0) {
+    const hitX = isCombat ? w * 0.48 : (isSoloTarget ? heroX + spriteSize * 0.3 : heroX + spriteSize * 0.22);
+    const hitY = isCombat ? floorY - spriteSize * 0.5 : floorY - h * 0.22 - spriteSize * 0.55;
+
+    if (cycleT >= 1.8 && cycleT <= 3.3 && state.resultType === 'none') {
+      const rs = Math.max(0.9, 2.7 - (cycleT - 1.8) * 1.45);
+      ctx.strokeStyle = Math.abs(cycleT - 3.0) < 0.22 ? '#facc15' : 'rgba(255,255,255,0.88)';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(hitX, hitY, 24 * rs, 0, Math.PI * 2); ctx.stroke();
     }
 
-    // 3) 빨간 상대 실시간 위치
-    let oppX = oppBaseX, oppY = floorY - bounce, oppKey = 'opp_idle';
-    if (state.resultType === 'smash' && cycleT > 3.15) {
-      const kp = Math.min(1, (cycleT - 3.15) / 0.5);
-      oppKey = 'opp_shock';
-      oppX = oppBaseX + kp * 45;
-      oppY = floorY - Math.sin(kp * Math.PI) * 28;
-    }
+    if (!isCombat) {
+      let sx, sy, ang = 0, isFire = false;
+      const startX = isSoloTarget ? heroX + 20 : oppX - spriteSize * 0.22;
+      const startY = isSoloTarget ? heroY - spriteSize * 0.6 : floorY - spriteSize * 0.62;
+      const goalX = id === 'basketball' ? w * 0.81 : (id === 'archery' ? w * 0.82 : oppX - 10);
+      const goalY = id === 'basketball' ? h * 0.34 : (id === 'archery' ? h * 0.56 : floorY - 14);
 
-    // 바닥 그림자 (점프할수록 작아짐)
-    const drawShadow = (x, y, baseSize) => {
-      const heightRatio = Math.max(0.35, 1 - (floorY - y) / (h * 0.35));
-      ctx.fillStyle = 'rgba(0,0,0,0.26)';
-      ctx.beginPath();
-      ctx.ellipse(x, floorY + 4, baseSize * 0.32 * heightRatio, baseSize * 0.09 * heightRatio, 0, 0, Math.PI * 2);
-      ctx.fill();
-    };
-    drawShadow(heroX, heroY, spriteSize);
-    drawShadow(oppX, oppY, spriteSize);
-
-    // 캐릭터 그리기
-    const drawChar = (key, cx, bottomY) => {
-      const sp = cleanSprites[key];
-      if (sp) ctx.drawImage(sp, cx - spriteSize / 2, bottomY - spriteSize, spriteSize, spriteSize);
-    };
-    drawChar(oppKey, oppX, oppY);
-    drawChar(heroKey, heroX, heroY);
-
-    // 4) 실시간 셔틀콕 궤적 물리!
-    if (state.mode === 'playing' && state.step >= 0) {
-      let sx, sy, ang, isFire = false;
-      const startX = oppBaseX - spriteSize * 0.25;
-      const startY = floorY - spriteSize * 0.65;
-      const hitX = heroBaseX + spriteSize * 0.22;
-      const hitY = floorY - h * 0.23 - spriteSize * 0.72;
-
-      if (state.resultType === 'smash') {
-        // 스매시 직선 광속 탄도!
-        const sp = Math.min(1, Math.max(0, (cycleT - 3.0) / 0.45));
-        const endX = oppBaseX - 10, endY = floorY - 12;
-        sx = hitX + (endX - hitX) * sp;
-        sy = hitY + (endY - hitY) * sp;
-        ang = Math.atan2(endY - hitY, endX - hitX);
+      if (state.resultType === 'hit') {
+        const p = Math.min(1, Math.max(0, (cycleT - 3.0) / 0.48));
+        const arc = (id === 'basketball' || id === 'baseball') ? Math.sin(p * Math.PI) * (h * 0.32) : 0;
+        sx = hitX + (goalX - hitX) * p;
+        sy = hitY + (goalY - hitY) * p - arc;
+        ang = Math.atan2(goalY - hitY, goalX - hitX);
         isFire = true;
       } else if (state.resultType === 'miss') {
-        // 헛스윙 후 바닥으로 뚝 떨어짐
-        const mp = Math.min(1, Math.max(0, (cycleT - 3.0) / 0.7));
-        sx = hitX - mp * 35;
-        sy = hitY + mp * mp * (floorY - hitY);
-        ang = Math.PI * 0.6;
+        const mp = Math.min(1, Math.max(0, (cycleT - 3.0) / 0.6));
+        sx = hitX - mp * 30; sy = hitY + mp * mp * (floorY - hitY);
+      } else if (isSoloTarget) {
+        sx = hitX; sy = hitY;
       } else {
-        // 0~3박자: 상대가 높게 띄운 하이클리어 포물선!
-        const u = Math.min(1.08, cycleT / 3.0);
-        const arcH = h * 0.42;
+        const u = Math.min(1.06, cycleT / 3.0);
+        const arcH = (id === 'badminton' || id === 'volleyball') ? h * 0.40 : (id === 'tabletennis' ? h * 0.14 : h * 0.08);
         sx = startX + (hitX - startX) * u;
         sy = startY + (hitY - startY) * u - Math.sin(Math.min(1, u) * Math.PI) * arcH;
-        const dx = hitX - startX;
-        const dy = (hitY - startY) - Math.cos(Math.min(1, u) * Math.PI) * Math.PI * arcH;
-        ang = Math.atan2(dy, dx);
-
-        // 타점 링 가이드 (2박자부터 점점 줄어들어 3박자에 딱 겹침!)
-        if (cycleT >= 1.8 && cycleT <= 3.3) {
-          const ringScale = Math.max(0.9, 2.8 - (cycleT - 1.8) * 1.5);
-          ctx.save();
-          ctx.strokeStyle = Math.abs(cycleT - 3.0) < 0.22 ? '#facc15' : 'rgba(255,255,255,0.85)';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(hitX, hitY, 24 * ringScale, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
+        ang = Math.atan2(hitY - startY, hitX - startX);
       }
 
-      // 셔틀콕 잔상 궤적
       state.trail.push({ x: sx, y: sy, fire: isFire });
-      if (state.trail.length > 14) state.trail.shift();
+      if (state.trail.length > 12) state.trail.shift();
       for (let i = 1; i < state.trail.length; i++) {
-        ctx.strokeStyle = state.trail[i].fire
-          ? `rgba(250, 204, 21, ${i / state.trail.length})`
-          : `rgba(255, 255, 255, ${(i / state.trail.length) * 0.65})`;
-        ctx.lineWidth = state.trail[i].fire ? 10 * (i / state.trail.length) : 4 * (i / state.trail.length);
-        ctx.beginPath();
-        ctx.moveTo(state.trail[i - 1].x, state.trail[i - 1].y);
-        ctx.lineTo(state.trail[i].x, state.trail[i].y);
-        ctx.stroke();
+        ctx.strokeStyle = state.trail[i].fire ? `rgba(250,204,21,${i/12})` : `rgba(255,255,255,${i/18})`;
+        ctx.lineWidth = state.trail[i].fire ? 9 * (i/12) : 4 * (i/12);
+        ctx.beginPath(); ctx.moveTo(state.trail[i-1].x, state.trail[i-1].y); ctx.lineTo(state.trail[i].x, state.trail[i].y); ctx.stroke();
       }
-
-      drawShuttlecock(sx, sy, ang, isFire);
+      drawProjectile(id, sx, sy, ang, isFire);
     }
-
-    // 5) 파티클 & 판정 텍스트
-    state.particles.forEach(p => {
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * (p.life / 36), 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    if (state.judgeTimer > 0) {
-      ctx.save();
-      ctx.translate(w / 2, h * 0.22);
-      ctx.font = `900 ${Math.min(44, Math.max(26, w * 0.055))}px Pretendard, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.strokeStyle = '#1a2536'; ctx.lineWidth = 8;
-      ctx.strokeText(state.judgeText, 0, 0);
-      ctx.fillStyle = state.judgeColor;
-      ctx.fillText(state.judgeText, 0, 0);
-      ctx.restore();
-    }
-
-    ctx.restore();
   }
 
-  /* 이벤트 */
-  document.getElementById('btn-start').onclick = startGame;
-  document.getElementById('btn-restart').onclick = startGame;
-  document.getElementById('btn-home').onclick = () => {
-    state.mode = 'title';
-    document.getElementById('title-screen').classList.remove('hidden');
-    document.getElementById('result-screen').classList.add('hidden');
-  };
-  document.getElementById('btn-mute').onclick = (e) => {
-    isMuted = !isMuted;
-    e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
-  };
-
-  const pad = document.getElementById('touch-pad');
-  const stage = document.getElementById('stage-wrap');
-  const onPress = (e) => {
-    if (state.mode !== 'playing') return;
-    e.preventDefault();
-    pad.classList.add('pressed');
-    handleHit();
-  };
-  pad.addEventListener('pointerdown', onPress);
-  stage.addEventListener('pointerdown', (e) => { if (e.target === canvas) onPress(e); });
-  window.addEventListener('pointerup', () => pad.classList.remove('pressed'));
-  window.addEventListener('keydown', (e) => {
-    if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); pad.classList.add('pressed'); handleHit(); }
+  // 파티클 & 판정 텍스트
+  state.particles.forEach(p => {
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (p.life / 26), 0, Math.PI * 2); ctx.fill();
   });
-  window.addEventListener('keyup', (e) => {
-    if (e.code === 'Space' || e.code === 'Enter') pad.classList.remove('pressed');
-  });
+  if (state.judgeTimer > 0) {
+    ctx.save();
+    ctx.translate(w / 2, h * 0.22);
+    ctx.font = `900 ${Math.min(44, Math.max(26, w * 0.055))}px Pretendard, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = '#1a2536'; ctx.lineWidth = 8;
+    ctx.strokeText(state.judgeText, 0, 0);
+    ctx.fillStyle = state.judgeColor;
+    ctx.fillText(state.judgeText, 0, 0);
+    ctx.restore();
+  }
+  ctx.restore();
+}
 
-  requestAnimationFrame(tick);
+/* 8. 이벤트 */
+const grid = document.getElementById('sports-grid');
+SPORTS.forEach((sp, idx) => {
+  const b = document.createElement('button');
+  b.className = 'sport-btn';
+  b.innerHTML = `${sp.icon} ${sp.name}<span>${sp.desc}</span>`;
+  b.onclick = () => startGame(false, idx);
+  grid.appendChild(b);
+});
+
+document.getElementById('btn-start-remix').onclick = () => startGame(true, 0);
+document.getElementById('btn-restart').onclick = () => startGame(state.isRemix, state.sportIdx);
+document.getElementById('btn-result-home').onclick = () => {
+  state.mode = 'title';
+  document.getElementById('title-screen').classList.remove('hidden');
+  document.getElementById('result-screen').classList.add('hidden');
+};
+document.getElementById('btn-home').onclick = () => {
+  state.mode = 'title';
+  document.getElementById('title-screen').classList.remove('hidden');
+  document.getElementById('result-screen').classList.add('hidden');
+};
+document.getElementById('btn-open-practice').onclick = () => document.getElementById('practice-modal').classList.remove('hidden');
+document.getElementById('btn-practice').onclick = () => document.getElementById('practice-modal').classList.remove('hidden');
+document.getElementById('btn-close-modal').onclick = () => document.getElementById('practice-modal').classList.add('hidden');
+document.getElementById('btn-mute').onclick = (e) => { isMuted = !isMuted; e.currentTarget.textContent = isMuted ? '🔇' : '🔊'; };
+
+const pad = document.getElementById('touch-pad');
+const stage = document.getElementById('stage-wrap');
+const onPress = (e) => { if (state.mode !== 'playing') return; e.preventDefault(); pad.classList.add('pressed'); handleHit(); };
+pad.addEventListener('pointerdown', onPress);
+stage.addEventListener('pointerdown', (e) => { if (e.target === canvas) onPress(e); });
+window.addEventListener('pointerup', () => pad.classList.remove('pressed'));
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); pad.classList.add('pressed'); handleHit(); }
+});
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'Space' || e.code === 'Enter') pad.classList.remove('pressed');
+});
+
+updateHUD();
+requestAnimationFrame(tick);
 </script>
 </body>
 </html>
